@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css');
+@import "tailwindcss";
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Translation styles */
+.inline-translation {
+  color: rgb(107 114 128);
+  font-size: 0.75rem;
+  display: block;
+  margin-top: 0.125rem;
+  line-height: 1.4;
+  direction: rtl;
+  font-family: 'Vazir', 'Tahoma', sans-serif;
+}
+
+.translation-wrapper {
+  display: inline-block;
+}
+
+.remove-translation-btn {
+  margin-left: 0.25rem;
+  color: rgb(156 163 175);
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.remove-translation-btn:hover {
+  color: rgb(239 68 68);
+}
+
+/* Reader styles */
+.reader-content {
+  line-height: 1.625;
+}
+
+.reader-content ::selection {
+  background-color: rgb(191 219 254);
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .inline-translation {
+    color: rgb(156 163 175);
+  }
+}
