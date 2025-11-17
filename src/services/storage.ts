@@ -24,7 +24,26 @@ const settingsStore = localforage.createInstance({
 
 // Books
 export const saveBook = async (book: Book): Promise<void> => {
-  await booksStore.setItem(book.id, book);
+  try {
+    // Validate book has content
+    if (!book.content || book.content.trim().length === 0) {
+      throw new Error('Book content is empty or invalid');
+    }
+
+    await booksStore.setItem(book.id, book);
+
+    // Verify the book was saved correctly by reading it back
+    const savedBook = await booksStore.getItem<Book>(book.id);
+    if (!savedBook || !savedBook.content) {
+      throw new Error('Book was not saved correctly - content verification failed');
+    }
+  } catch (error) {
+    console.error('Error saving book:', error);
+    if (error instanceof Error && error.message.includes('quota')) {
+      throw new Error('Storage quota exceeded. Please delete some books to free up space.');
+    }
+    throw error;
+  }
 };
 
 export const getBook = async (id: string): Promise<Book | null> => {
@@ -32,11 +51,21 @@ export const getBook = async (id: string): Promise<Book | null> => {
 };
 
 export const getAllBooks = async (): Promise<Book[]> => {
-  const books: Book[] = [];
-  await booksStore.iterate<Book, void>((book) => {
-    books.push(book);
-  });
-  return books.sort((a, b) => b.dateAdded - a.dateAdded);
+  try {
+    const books: Book[] = [];
+    await booksStore.iterate<Book, void>((book) => {
+      // Only include books with valid content
+      if (book && book.content && book.content.trim().length > 0) {
+        books.push(book);
+      } else {
+        console.warn(`Book ${book?.id} has no content and will be skipped`);
+      }
+    });
+    return books.sort((a, b) => b.dateAdded - a.dateAdded);
+  } catch (error) {
+    console.error('Error retrieving books:', error);
+    return [];
+  }
 };
 
 export const deleteBook = async (id: string): Promise<void> => {

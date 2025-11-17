@@ -28,18 +28,19 @@ export function SettingsPanel() {
     setValidationMessage(null);
 
     try {
-      const isValid = await validateApiKey(apiKey.trim());
+      const result = await validateApiKey(apiKey.trim());
 
-      if (isValid) {
+      if (result.isValid) {
         await updateSettings({ geminiApiKey: apiKey.trim() });
         setValidationMessage({
           type: 'success',
           text: 'API key validated and saved successfully!',
         });
       } else {
+        // Use the detailed error message from validation
         setValidationMessage({
           type: 'error',
-          text: 'Invalid API key. Please check and try again.',
+          text: result.error || 'Invalid API key. Please check and try again.',
         });
       }
     } catch (error) {

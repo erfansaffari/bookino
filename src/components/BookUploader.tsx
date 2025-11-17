@@ -23,6 +23,16 @@ export function BookUploader() {
       try {
         const parsed = await parseBook(file);
 
+        // Validate that the book has actual content
+        if (!parsed.content || parsed.content.trim().length === 0) {
+          throw new Error('The book file appears to be empty or could not be read. Please try a different file.');
+        }
+
+        // Validate content has reasonable length
+        if (parsed.content.trim().length < 100) {
+          throw new Error('The book content seems too short. Please ensure the file contains readable text.');
+        }
+
         const book: Book = {
           id: `book_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
           title: parsed.title,
@@ -34,9 +44,12 @@ export function BookUploader() {
           progress: 0,
         };
 
+        console.log(`Uploading book: ${book.title} (${book.content.length} characters)`);
+
         await addBook(book);
         await selectBook(book.id);
       } catch (err) {
+        console.error('Book upload error:', err);
         setError(err instanceof Error ? err.message : 'Failed to upload book');
       } finally {
         setIsUploading(false);

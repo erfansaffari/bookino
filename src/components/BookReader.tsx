@@ -68,6 +68,9 @@ export function BookReader() {
     return null;
   }
 
+  // Check if book has valid content
+  const hasContent = currentBook.content && currentBook.content.trim().length > 0;
+
   return (
     <div className={`flex-1 overflow-y-auto ${themeClasses[settings.theme]}`}>
       <div className="max-w-4xl mx-auto px-8 py-12">
@@ -82,12 +85,30 @@ export function BookReader() {
         </div>
 
         {/* Book Content with Translations */}
-        <div
-          ref={contentRef}
-          className="reader-content prose prose-lg max-w-none"
-          style={readerStyles}
-        >
-          {currentBook.content.split('\n\n').map((paragraph, index) => {
+        {!hasContent ? (
+          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-6">
+            <h3 className="text-lg font-semibold text-yellow-800 dark:text-yellow-200 mb-2">
+              No Content Available
+            </h3>
+            <p className="text-yellow-700 dark:text-yellow-300 mb-4">
+              This book appears to have no readable content. This might happen if:
+            </p>
+            <ul className="list-disc list-inside text-yellow-700 dark:text-yellow-300 space-y-1 mb-4">
+              <li>The book file was empty or corrupted</li>
+              <li>The file format is not supported or could not be parsed</li>
+              <li>There was a storage error when uploading the book</li>
+            </ul>
+            <p className="text-yellow-700 dark:text-yellow-300">
+              Please try uploading the book again or use a different file.
+            </p>
+          </div>
+        ) : (
+          <div
+            ref={contentRef}
+            className="reader-content prose prose-lg max-w-none"
+            style={readerStyles}
+          >
+            {currentBook.content.split('\n\n').map((paragraph, index) => {
             // Find translations for this paragraph
             const paragraphTranslations = translations.filter((t) =>
               paragraph.includes(t.originalText)
@@ -111,10 +132,11 @@ export function BookReader() {
               </p>
             );
           })}
-        </div>
+          </div>
+        )}
 
-        {/* Translate Button */}
-        {showTranslateButton && (
+        {/* Translate Button - only show if book has content */}
+        {hasContent && showTranslateButton && (
           <div
             className="fixed z-50"
             style={{

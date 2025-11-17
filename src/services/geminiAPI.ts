@@ -98,16 +98,60 @@ Provide ONLY the Farsi translation, nothing else. Do not include explanations, t
   }
 }
 
+export interface ApiKeyValidationResult {
+  isValid: boolean;
+  error?: string;
+  errorType?: 'invalid_key' | 'network_error' | 'rate_limit' | 'server_error' | 'unknown';
+}
+
 /**
- * Validate Gemini API key
+ * Validate Gemini API key with detailed error reporting
  * @param apiKey - API key to validate
- * @returns true if valid, false otherwise
+ * @returns Validation result with detailed error information
  */
-export async function validateApiKey(apiKey: string): Promise<boolean> {
+export async function validateApiKey(apiKey: string): Promise<ApiKeyValidationResult> {
   try {
     await translateWithGemini('Hello', 'Hello world', apiKey);
-    return true;
+    return { isValid: true };
   } catch (error) {
-    return false;
+    if (error instanceof GeminiAPIError) {
+      // Check for specific error types based on status code
+      if (error.statusCode === 401 || error.statusCode === 403) {
+        return {
+          isValid: false,
+          error: 'Invalid API key. Please check your key and try again.',
+          errorType: 'invalid_key',
+        };
+      }
+      if (error.statusCode === 429) {
+        return {
+          isValid: false,
+          error: 'Rate limit exceeded. Please wait a moment and try again.',
+          errorType: 'rate_limit',
+        };
+      }
+      if (error.statusCode && error.statusCode >= 500) {
+        return {
+          isValid: false,
+          error: 'Gemini API service is temporarily unavailable. Please try again later.',
+          errorType: 'server_error',
+        };
+      }
+      // Check if it's a network error
+      if (error.message.includes('Network error')) {
+        return {
+          isValid: false,
+          error: 'Network connection failed. Please check your internet connection and try again.',
+          errorType: 'network_error',
+        };
+      }
+    }
+
+    // Generic error fallback
+    return {
+      isValid: false,
+      error: error instanceof Error ? error.message : 'Failed to validate API key. Please try again.',
+      errorType: 'unknown',
+    };
   }
 }
